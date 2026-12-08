@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.paint.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="700.0" prefWidth="1020.0" style="fx-background-color: #F5F8FC;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.audionorte.controller.MainController">
+
+   <children>
+      <TableView fx:id="tabla" layoutX="398.0" layoutY="83.0" prefHeight="504.0" prefWidth="771.0">
+        <columns>
+          <TableColumn prefWidth="75.0" text="ID" />
+          <TableColumn prefWidth="75.0" text="TIPO" />
+        </columns>
+      </TableView>
+      <Label layoutX="36.0" layoutY="29.0" prefHeight="35.0" prefWidth="284.0" text="Audio Norte | Gestion de Estudio">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <GridPane layoutX="36.0" layoutY="124.0" prefHeight="211.0" prefWidth="313.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="172.0" minWidth="10.0" prefWidth="123.0" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="302.0" minWidth="10.0" prefWidth="190.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="89.0" minHeight="10.0" prefHeight="89.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="46.0" minHeight="3.0" prefHeight="34.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="43.0" minHeight="10.0" prefHeight="34.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <ComboBox fx:id="cbmTipo" prefHeight="25.0" prefWidth="207.0" promptText="Seleccione" GridPane.columnIndex="1" />
+            <Label text="Tipo" />
+            <TextField fx:id="txtCodigo" prefHeight="25.0" prefWidth="165.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label text="Código" GridPane.rowIndex="1" />
+            <Label text="Descripción" GridPane.rowIndex="2" />
+            <Label prefHeight="17.0" prefWidth="118.0" text="Cantidad de sesiones" GridPane.rowIndex="3" />
+            <Label text="Estado" GridPane.rowIndex="4" />
+            <TextArea fx:id="afDescripcion" prefHeight="53.0" prefWidth="171.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <TextField fx:id="txtCantSesiones" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <TextField fx:id="txtEstado" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+         </children>
+      </GridPane>
+      <Label layoutX="36.0" layoutY="89.0" prefHeight="35.0" prefWidth="86.0" text="Tipo de orden">
+         <font>
+            <Font name="System Bold Italic" size="10.0" />
+         </font>
+      </Label>
+      <Label layoutX="36.0" layoutY="351.0" prefHeight="35.0" prefWidth="86.0" text="Datos Grabacion">
+         <font>
+            <Font name="System Bold Italic" size="10.0" />
+         </font>
+      </Label>
+      <Line endX="228.0" layoutX="115.0" layoutY="350.0" opacity="0.54" startX="-100.0" strokeLineCap="BUTT">
+         <stroke>
+            <RadialGradient centerX="0.5" centerY="0.5" radius="0.5">
+               <stops>
+                  <Stop>
+                     <color>
+                        <Color />
+                     </color>
+                  </Stop>
+                  <Stop offset="1.0">
+                     <color>
+                        <Color red="1.0" green="1.0" blue="1.0" />
+                     </color>
+                  </Stop>
+               </stops>
+            </RadialGradient>
+         </stroke>
+      </Line>
+      <GridPane layoutX="36.0" layoutY="386.0" prefHeight="70.0" prefWidth="313.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="168.0" minWidth="10.0" prefWidth="129.0" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="252.0" minWidth="10.0" prefWidth="217.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <TextField fx:id="txtCantPistas" prefHeight="25.0" prefWidth="232.0" GridPane.columnIndex="1" />
+            <Label prefHeight="24.0" prefWidth="112.0" text="Cantidad de Pistas" />
+            <Label text="Formato" GridPane.rowIndex="1" />
+            <TextField fx:id="txtFormato" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+         </children>
+      </GridPane>
+      <Line endX="230.0" layoutX="115.0" layoutY="467.0" opacity="0.54" startX="-100.0" strokeLineCap="BUTT">
+         <stroke>
+            <RadialGradient centerX="0.5" centerY="0.5" radius="0.5">
+               <stops>
+                  <Stop>
+                     <color>
+                        <Color />
+                     </color>
+                  </Stop>
+                  <Stop offset="1.0">
+                     <color>
+                        <Color red="1.0" green="1.0" blue="1.0" />
+                     </color>
+                  </Stop>
+               </stops>
+            </RadialGradient>
+         </stroke>
+      </Line>
+      <Label layoutX="36.0" layoutY="467.0" prefHeight="35.0" prefWidth="86.0" text="Datos Mezcla">
+         <font>
+            <Font name="System Bold Italic" size="10.0" />
+         </font>
+      </Label>
+      <GridPane layoutX="36.0" layoutY="502.0" prefHeight="70.0" prefWidth="313.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="168.0" minWidth="10.0" prefWidth="129.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="252.0" minWidth="10.0" prefWidth="217.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+         </rowConstraints>
+         <children>
+            <TextField fx:id="txtGenero" prefHeight="25.0" prefWidth="232.0" GridPane.columnIndex="1" />
+            <Label prefHeight="24.0" prefWidth="112.0" text="Género" />
+            <Label text="Tipo de Entrega" GridPane.rowIndex="1" />
+            <TextField fx:id="txtEntrega" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+         </children>
+      </GridPane>
+      <Button fx:id="btnAgregar" layoutX="36.0" layoutY="587.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="86.0" text="Agregar" />
+      <Button fx:id="btnEditar" layoutX="626.0" layoutY="598.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="86.0" text="Editar" />
+      <Button fx:id="btnRecargar" layoutX="398.0" layoutY="598.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="86.0" text="Recargar" />
+      <Button fx:id="btnEliminar" layoutX="514.0" layoutY="598.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="86.0" text="Eliminar" />
+      <Button fx:id="btnResumen" layoutX="741.0" layoutY="598.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="86.0" text="Resumen" />
+   </children>
+</AnchorPane>
