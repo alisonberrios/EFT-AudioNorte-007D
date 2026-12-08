@@ -9,10 +9,13 @@
 <AnchorPane prefHeight="700.0" prefWidth="1020.0" style="fx-background-color: #F5F8FC;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.audionorte.controller.MainController">
 
    <children>
-      <TableView fx:id="tabla" layoutX="398.0" layoutY="83.0" prefHeight="504.0" prefWidth="771.0">
+      <TableView fx:id="tabla" layoutX="398.0" layoutY="83.0" prefHeight="504.0" prefWidth="784.0">
         <columns>
-          <TableColumn prefWidth="75.0" text="ID" />
-          <TableColumn prefWidth="75.0" text="TIPO" />
+          <TableColumn fx:id="colCodigo" prefWidth="119.0" text="CÓDIGO" />
+          <TableColumn fx:id="colTipo" prefWidth="129.0" text="TIPO" />
+            <TableColumn fx:id="colArtista" prefWidth="189.0" text="ARTISTA" />
+            <TableColumn fx:id="colEstado" prefWidth="185.0" text="ESTADO" />
+            <TableColumn fx:id="colValor" prefWidth="161.0" text="VALOR" />
         </columns>
       </TableView>
       <Label layoutX="36.0" layoutY="29.0" prefHeight="35.0" prefWidth="284.0" text="Audio Norte | Gestion de Estudio">
