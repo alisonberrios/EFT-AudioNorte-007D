@@ -32,6 +32,7 @@ public class MainController {
 
     private final ObservableList<OrdenAudio> datos = FXCollections.observableArrayList();
     private final AudioDAO dao = new AudioNorteDAO();
+    private OrdenAudio enedicion;
 
 
 
