@@ -12,6 +12,7 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -113,6 +114,22 @@ public class MainController {
             txtGenero.clear();
             txtEntrega.clear();
         }
+    }
+    @FXML
+    private void onRecargar(ActionEvent actionEvent) {
+
+    }
+
+    @FXML
+    private void onEditar(ActionEvent actionEvent) {
+    }
+
+    @FXML
+    private void onEliminar(ActionEvent actionEvent) {
+    }
+
+    @FXML
+    private void onResumen(ActionEvent actionEvent) {
     }
 
     private void guardar() {
@@ -321,4 +338,5 @@ public class MainController {
         alerta.setContentText(mensaje);
         alerta.showAndWait();
     }
+
 }
