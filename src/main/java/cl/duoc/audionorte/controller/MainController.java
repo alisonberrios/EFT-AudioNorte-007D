@@ -65,7 +65,8 @@ public class MainController {
         cbmTipo.valueProperty().addListener((observado, anterior, actual) -> actualizarCampos());
 
         cbmEstado.setItems(FXCollections.observableArrayList("Pendiente", "En proceso", "Finalizada"));
-        cbmEstado.getSelectionModel().selectFirst();
+        cbmEstado.setValue("Pendiente");
+        cbmEstado.setDisable(true);
 
         cbmFormato.setItems(FXCollections.observableArrayList("Mono", "Estereo"));
         cbmGenero.setItems(FXCollections.observableArrayList("Voz", "Instrumental"));
@@ -133,8 +134,6 @@ public class MainController {
             cargarDatos();
         } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validación / Persistencia", e.getMessage());
-        } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error inesperado", e.getMessage());
         }
     }
 
@@ -152,7 +151,7 @@ public class MainController {
         txtCodigo.setText(seleccionada.getCodigo());
         txtCodigo.setDisable(true);
         cbmTipo.setDisable(true);
-
+        cbmEstado.setDisable(false);
         txtArtista.setText(seleccionada.getArtista().getCodigo());
         afDescripcion.setText(seleccionada.getDescripcion());
         txtCantSesiones.setText(String.valueOf(seleccionada.getCantidadSesiones()));
@@ -249,7 +248,7 @@ public class MainController {
 
         String codigo = textoLimpio(txtCodigo).toUpperCase();
         String descripcion = textoLimpio(afDescripcion);
-        String estado = cbmEstado.getValue();
+        String estado = (enEdicion == null) ? "Pendiente" : cbmEstado.getValue();
         if (estado == null || estado.isBlank()) {
             throw new IllegalArgumentException("Debe seleccionar un estado.");
         }
@@ -307,7 +306,8 @@ public class MainController {
         txtArtista.clear();
         afDescripcion.clear();
         txtCantSesiones.clear();
-        cbmEstado.getSelectionModel().selectFirst();
+        cbmEstado.setValue("Pendiente");
+        cbmEstado.setDisable(true);
         txtCantPistas.clear();
         cbmTipo.getSelectionModel().selectFirst();
         actualizarCampos();
