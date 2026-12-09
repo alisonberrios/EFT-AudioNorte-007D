@@ -10,15 +10,20 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 
 import java.util.Optional;
 
@@ -123,6 +128,9 @@ public class MainController {
     private void onAgregar() {
         try {
             OrdenAudio orden = construirOrdenDesdeFormulario();
+            if (orden == null) {
+                return;
+            }
             if (enEdicion == null) {
                 repository.insertar(orden);
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Orden registrada correctamente.");
@@ -152,6 +160,7 @@ public class MainController {
         txtCodigo.setDisable(true);
         cbmTipo.setDisable(true);
         cbmEstado.setDisable(false);
+
         txtArtista.setText(seleccionada.getArtista().getCodigo());
         afDescripcion.setText(seleccionada.getDescripcion());
         txtCantSesiones.setText(String.valueOf(seleccionada.getCantidadSesiones()));
@@ -247,7 +256,18 @@ public class MainController {
         }
 
         String codigo = textoLimpio(txtCodigo).toUpperCase();
+        if (!codigo.matches("AUD-\\d{4}")) {
+            throw new IllegalArgumentException("El código debe tener formato AUD-0001 (AUD- seguido de 4 dígitos).");
+        }
+        if (enEdicion == null && repository.buscarPorCodigo(codigo) != null) {
+            throw new IllegalArgumentException("Ya existe una solicitud registrada con el código " + codigo + ".");
+        }
+
         String descripcion = textoLimpio(afDescripcion);
+        if (descripcion.isEmpty()) {
+            throw new IllegalArgumentException("La descripción es obligatoria.");
+        }
+
         String estado = (enEdicion == null) ? "Pendiente" : cbmEstado.getValue();
         if (estado == null || estado.isBlank()) {
             throw new IllegalArgumentException("Debe seleccionar un estado.");
@@ -259,28 +279,33 @@ public class MainController {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("La cantidad de sesiones debe ser un número entero.");
         }
+        if (cantidadSesiones < 1 || cantidadSesiones > 100) {
+            throw new IllegalArgumentException("La cantidad de sesiones debe estar entre 1 y 100.");
+        }
 
         String criterioArtista = textoLimpio(txtArtista);
         if (criterioArtista.isEmpty()) {
             throw new IllegalArgumentException("Debe ingresar el código o nombre del artista.");
         }
-        Artista artista = repository.buscarArtista(criterioArtista);
-        if (artista == null) {
-            throw new IllegalArgumentException("No se encontró ningún artista registrado con: " + criterioArtista);
-        }
+
+        int pistas = 0;
+        String formato = null;
+        String genero = null;
+        String entrega = null;
 
         if ("Grabacion".equals(tipo)) {
-            int pistas;
             try {
                 pistas = Integer.parseInt(textoLimpio(txtCantPistas));
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("La cantidad de pistas debe ser un número entero.");
             }
+            if (pistas < 1 || pistas > 500) {
+                throw new IllegalArgumentException("La cantidad de pistas debe estar entre 1 y 500.");
+            }
             if (cbmFormato.getValue() == null) {
                 throw new IllegalArgumentException("Debe seleccionar un formato de grabación.");
             }
-            String formato = cbmFormato.getValue().toLowerCase();
-            return new Grabacion(codigo, descripcion, cantidadSesiones, estado, artista, pistas, formato);
+            formato = cbmFormato.getValue().toLowerCase();
         } else if ("Mezcla".equals(tipo)) {
             if (cbmGenero.getValue() == null) {
                 throw new IllegalArgumentException("Debe seleccionar un género de mezcla.");
@@ -288,12 +313,79 @@ public class MainController {
             if (cbmEntrega.getValue() == null) {
                 throw new IllegalArgumentException("Debe seleccionar un tipo de entrega.");
             }
-            String genero = cbmGenero.getValue().toLowerCase();
-            String entrega = cbmEntrega.getValue().toLowerCase();
-            return new Mezcla(codigo, descripcion, cantidadSesiones, estado, artista, genero, entrega);
+            genero = cbmGenero.getValue().toLowerCase();
+            entrega = cbmEntrega.getValue().toLowerCase();
+        } else {
+            throw new IllegalArgumentException("Tipo de orden no válido.");
         }
 
-        throw new IllegalArgumentException("Tipo de orden no válido.");
+        Artista artista = repository.buscarArtista(criterioArtista);
+        if (artista == null) {
+            artista = solicitarRegistroArtista(criterioArtista);
+            if (artista == null) {
+                return null;
+            }
+            txtArtista.setText(artista.getCodigo());
+        }
+
+        if ("Grabacion".equals(tipo)) {
+            return new Grabacion(codigo, descripcion, cantidadSesiones, estado, artista, pistas, formato);
+        }
+        return new Mezcla(codigo, descripcion, cantidadSesiones, estado, artista, genero, entrega);
+    }
+
+    private Artista solicitarRegistroArtista(String criterioInicial) {
+        Dialog<Artista> dialogo = new Dialog<>();
+        dialogo.setTitle("Registrar nuevo artista");
+        dialogo.setHeaderText("El artista \"" + criterioInicial + "\" no existe. Complete sus datos para registrarlo:");
+
+        ButtonType btnRegistrar = new ButtonType("Registrar", ButtonType.OK.getButtonData());
+        dialogo.getDialogPane().getButtonTypes().addAll(btnRegistrar, ButtonType.CANCEL);
+
+        TextField txtCodArtista = new TextField();
+        txtCodArtista.setPromptText("Ej: ENT-0003");
+        TextField txtNomArtista = new TextField();
+        txtNomArtista.setPromptText("Nombre completo");
+        TextField txtCorreoArtista = new TextField();
+        txtCorreoArtista.setPromptText("Ej: artista@ejemplo.cl");
+
+        if (criterioInicial.toUpperCase().matches("ENT-\\d{4}")) {
+            txtCodArtista.setText(criterioInicial.toUpperCase());
+        } else {
+            txtNomArtista.setText(criterioInicial);
+        }
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(15));
+        grid.add(new Label("Código:"), 0, 0);
+        grid.add(txtCodArtista, 1, 0);
+        grid.add(new Label("Nombre:"), 0, 1);
+        grid.add(txtNomArtista, 1, 1);
+        grid.add(new Label("Correo:"), 0, 2);
+        grid.add(txtCorreoArtista, 1, 2);
+
+        dialogo.getDialogPane().setContent(grid);
+
+        final Artista[] resultado = new Artista[1];
+        Button botonOk = (Button) dialogo.getDialogPane().lookupButton(btnRegistrar);
+        botonOk.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                String cod = textoLimpio(txtCodArtista).toUpperCase();
+                String nom = textoLimpio(txtNomArtista);
+                String correo = textoLimpio(txtCorreoArtista);
+                Artista nuevo = new Artista(cod, nom, correo);
+                repository.registrarArtista(nuevo);
+                resultado[0] = nuevo;
+            } catch (IllegalArgumentException | PersistenciaException e) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Datos de Artista inválidos", e.getMessage());
+                event.consume();
+            }
+        });
+
+        dialogo.setResultConverter(boton -> boton == btnRegistrar ? resultado[0] : null);
+        return dialogo.showAndWait().orElse(null);
     }
 
     private void limpiarFormulario() {

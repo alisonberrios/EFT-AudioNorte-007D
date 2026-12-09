@@ -72,6 +72,10 @@ public class AudioRepository {
         return artistaDAO.obtenerTodos();
     }
 
+    public void registrarArtista(Artista artista){
+        artistaDAO.insertar(artista);
+    }
+
     public Artista buscarArtista(String criterio) {
         if (criterio == null || criterio.isBlank()) {
             return null;
