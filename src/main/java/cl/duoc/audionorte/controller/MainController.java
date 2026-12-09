@@ -12,7 +12,6 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -31,11 +30,11 @@ public class MainController {
     @FXML private TextField txtCodigo;
     @FXML private TextArea afDescripcion;
     @FXML private TextField txtCantSesiones;
-    @FXML private TextField txtEstado;
+    @FXML private ComboBox<String> cbmEstado;
     @FXML private TextField txtCantPistas;
-    @FXML private TextField txtFormato;
-    @FXML private TextField txtGenero;
-    @FXML private TextField txtEntrega;
+    @FXML private ComboBox<String> cbmFormato;
+    @FXML private ComboBox<String> cbmGenero;
+    @FXML private ComboBox<String> cbmEntrega;
     @FXML private TextField txtArtista;
     @FXML private Button btnAgregar;
     @FXML private Button btnEditar;
@@ -56,27 +55,32 @@ public class MainController {
 
     @FXML
     private void initialize() {
+        configurarCombos();
+        configurarPlaceholders();
+        configurarTabla();
+        actualizarCampos();
+        cargarDatos();
+    }
+
+    private void configurarCombos() {
         cbmTipo.setItems(FXCollections.observableArrayList("Grabacion", "Mezcla"));
         cbmTipo.getSelectionModel().selectFirst();
         cbmTipo.valueProperty().addListener((observado, anterior, actual) -> actualizarCampos());
 
-        configurarPlaceholders();
-        configurarTabla();
-        configurarBotones();
-        actualizarCampos();
-        txtEstado.setText("Pendiente");
-        cargarDatos();
+        cbmEstado.setItems(FXCollections.observableArrayList("Pendiente", "En proceso", "Finalizada"));
+        cbmEstado.getSelectionModel().selectFirst();
+
+        cbmFormato.setItems(FXCollections.observableArrayList("Mono", "Estereo"));
+        cbmGenero.setItems(FXCollections.observableArrayList("Voz", "Instrumental"));
+        cbmEntrega.setItems(FXCollections.observableArrayList("Digital", "Masterizada"));
     }
 
     private void configurarPlaceholders() {
         txtCodigo.setPromptText("Ej: AUD-0001");
         txtArtista.setPromptText("Ej: ENT-0001 o nombre");
+        afDescripcion.setPromptText("Descripción de la orden");
         txtCantSesiones.setPromptText("1 - 100");
-        txtEstado.setPromptText("Pendiente / En proceso / Finalizada");
         txtCantPistas.setPromptText("1 - 500");
-        txtFormato.setPromptText("mono / estereo");
-        txtGenero.setPromptText("voz / instrumental");
-        txtEntrega.setPromptText("digital / masterizada");
     }
 
     private void configurarTabla() {
@@ -88,51 +92,37 @@ public class MainController {
         tabla.setItems(datos);
     }
 
-    private void configurarBotones() {
-        btnAgregar.setOnAction(e -> guardar());
-        btnEditar.setOnAction(e -> editarSeleccionado());
-        btnRecargar.setOnAction(e -> recargar());
-        btnEliminar.setOnAction(e -> eliminarSeleccionado());
-        btnResumen.setOnAction(e -> mostrarResumen());
-    }
-
     private void actualizarCampos() {
         String tipo = cbmTipo.getValue();
         boolean esGrabacion = "Grabacion".equals(tipo);
         boolean esMezcla = "Mezcla".equals(tipo);
 
         txtCantPistas.setDisable(!esGrabacion);
-        txtFormato.setDisable(!esGrabacion);
+        cbmFormato.setDisable(!esGrabacion);
         if (!esGrabacion) {
             txtCantPistas.clear();
-            txtFormato.clear();
+            cbmFormato.getSelectionModel().clearSelection();
+        } else if (cbmFormato.getValue() == null) {
+            cbmFormato.getSelectionModel().selectFirst();
         }
 
-        txtGenero.setDisable(!esMezcla);
-        txtEntrega.setDisable(!esMezcla);
+        cbmGenero.setDisable(!esMezcla);
+        cbmEntrega.setDisable(!esMezcla);
         if (!esMezcla) {
-            txtGenero.clear();
-            txtEntrega.clear();
+            cbmGenero.getSelectionModel().clearSelection();
+            cbmEntrega.getSelectionModel().clearSelection();
+        } else {
+            if (cbmGenero.getValue() == null) {
+                cbmGenero.getSelectionModel().selectFirst();
+            }
+            if (cbmEntrega.getValue() == null) {
+                cbmEntrega.getSelectionModel().selectFirst();
+            }
         }
     }
-    @FXML
-    private void onRecargar(ActionEvent actionEvent) {
-
-    }
 
     @FXML
-    private void onEditar(ActionEvent actionEvent) {
-    }
-
-    @FXML
-    private void onEliminar(ActionEvent actionEvent) {
-    }
-
-    @FXML
-    private void onResumen(ActionEvent actionEvent) {
-    }
-
-    private void guardar() {
+    private void onAgregar() {
         try {
             OrdenAudio orden = construirOrdenDesdeFormulario();
             if (enEdicion == null) {
@@ -151,7 +141,8 @@ public class MainController {
         }
     }
 
-    private void editarSeleccionado() {
+    @FXML
+    private void onEditar() {
         OrdenAudio seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin selección", "Seleccione una orden de la tabla para editar.");
@@ -168,25 +159,27 @@ public class MainController {
         txtArtista.setText(seleccionada.getArtista().getCodigo());
         afDescripcion.setText(seleccionada.getDescripcion());
         txtCantSesiones.setText(String.valueOf(seleccionada.getCantidadSesiones()));
-        txtEstado.setText(seleccionada.getEstado());
+        cbmEstado.setValue(seleccionada.getEstado());
 
         if (seleccionada instanceof Grabacion g) {
             txtCantPistas.setText(String.valueOf(g.getCantidadPistas()));
-            txtFormato.setText(g.getFormatoGrabacion());
+            cbmFormato.setValue(capitalizar(g.getFormatoGrabacion()));
         } else if (seleccionada instanceof Mezcla m) {
-            txtGenero.setText(m.getGeneroMezcla());
-            txtEntrega.setText(m.getTipoEntrega());
+            cbmGenero.setValue(capitalizar(m.getGeneroMezcla()));
+            cbmEntrega.setValue(capitalizar(m.getTipoEntrega()));
         }
 
         btnAgregar.setText("Guardar");
     }
 
-    private void recargar() {
+    @FXML
+    private void onRecargar() {
         limpiarFormulario();
         cargarDatos();
     }
 
-    private void eliminarSeleccionado() {
+    @FXML
+    private void onEliminar() {
         OrdenAudio seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin selección", "Seleccione una orden de la tabla para eliminar.");
@@ -213,27 +206,36 @@ public class MainController {
         }
     }
 
-    private void mostrarResumen() {
+    @FXML
+    private void onResumen() {
         OrdenAudio seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada != null) {
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Resumen de Orden", seleccionada.obtenerResumen());
+            String detalle = seleccionada.obtenerResumen()
+                    + "\n\nArtista: " + seleccionada.getArtista()
+                    + "\nEstado: " + seleccionada.getEstado()
+                    + "\nSesiones: " + seleccionada.getCantidadSesiones()
+                    + "\nDescripción: " + seleccionada.getDescripcion();
+            mostrarResumenDialogo("Resumen de Solicitud " + seleccionada.getCodigo(), detalle);
             return;
         }
 
         if (datos.isEmpty()) {
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Resumen General", "No hay órdenes registradas.");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Resumen General", "No hay solicitudes registradas.");
             return;
         }
 
         StringBuilder sb = new StringBuilder();
         double total = 0;
         for (OrdenAudio orden : datos) {
-            sb.append(orden.obtenerResumen()).append("\n");
+            sb.append(orden.obtenerResumen())
+                    .append(" | Artista: ").append(orden.getArtista().getNombre())
+                    .append(" | Estado: ").append(orden.getEstado())
+                    .append("\n");
             total += orden.calcularValor();
         }
-        sb.append("\nTotal de órdenes: ").append(datos.size());
+        sb.append("\nTotal de solicitudes: ").append(datos.size());
         sb.append("\nValor acumulado: $").append((long) total);
-        mostrarAlerta(Alert.AlertType.INFORMATION, "Resumen General", sb.toString());
+        mostrarResumenDialogo("Resumen General de Solicitudes", sb.toString());
     }
 
     private void cargarDatos() {
@@ -252,7 +254,10 @@ public class MainController {
 
         String codigo = textoLimpio(txtCodigo).toUpperCase();
         String descripcion = textoLimpio(afDescripcion);
-        String estado = textoLimpio(txtEstado);
+        String estado = cbmEstado.getValue();
+        if (estado == null || estado.isBlank()) {
+            throw new IllegalArgumentException("Debe seleccionar un estado.");
+        }
 
         int cantidadSesiones;
         try {
@@ -277,11 +282,20 @@ public class MainController {
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("La cantidad de pistas debe ser un número entero.");
             }
-            String formato = textoLimpio(txtFormato).toLowerCase();
+            if (cbmFormato.getValue() == null) {
+                throw new IllegalArgumentException("Debe seleccionar un formato de grabación.");
+            }
+            String formato = cbmFormato.getValue().toLowerCase();
             return new Grabacion(codigo, descripcion, cantidadSesiones, estado, artista, pistas, formato);
         } else if ("Mezcla".equals(tipo)) {
-            String genero = textoLimpio(txtGenero).toLowerCase();
-            String entrega = textoLimpio(txtEntrega).toLowerCase();
+            if (cbmGenero.getValue() == null) {
+                throw new IllegalArgumentException("Debe seleccionar un género de mezcla.");
+            }
+            if (cbmEntrega.getValue() == null) {
+                throw new IllegalArgumentException("Debe seleccionar un tipo de entrega.");
+            }
+            String genero = cbmGenero.getValue().toLowerCase();
+            String entrega = cbmEntrega.getValue().toLowerCase();
             return new Mezcla(codigo, descripcion, cantidadSesiones, estado, artista, genero, entrega);
         }
 
@@ -313,14 +327,18 @@ public class MainController {
         txtArtista.clear();
         afDescripcion.clear();
         txtCantSesiones.clear();
-        txtEstado.setText("Pendiente");
+        cbmEstado.getSelectionModel().selectFirst();
         txtCantPistas.clear();
-        txtFormato.clear();
-        txtGenero.clear();
-        txtEntrega.clear();
         cbmTipo.getSelectionModel().selectFirst();
         actualizarCampos();
         tabla.getSelectionModel().clearSelection();
+    }
+
+    private String capitalizar(String valor) {
+        if (valor == null || valor.isEmpty()) {
+            return valor;
+        }
+        return Character.toUpperCase(valor.charAt(0)) + valor.substring(1).toLowerCase();
     }
 
     private String textoLimpio(TextField campo) {
@@ -331,6 +349,21 @@ public class MainController {
         return campo.getText() == null ? "" : campo.getText().trim();
     }
 
+    private void mostrarResumenDialogo(String titulo, String contenido) {
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(titulo);
+
+        TextArea area = new TextArea(contenido);
+        area.setEditable(false);
+        area.setWrapText(true);
+        area.setPrefColumnCount(45);
+        area.setPrefRowCount(10);
+
+        alerta.getDialogPane().setContent(area);
+        alerta.showAndWait();
+    }
+
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo);
         alerta.setTitle(titulo);
@@ -338,5 +371,4 @@ public class MainController {
         alerta.setContentText(mensaje);
         alerta.showAndWait();
     }
-
 }
