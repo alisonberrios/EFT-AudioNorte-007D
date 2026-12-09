@@ -1,13 +1,11 @@
 package cl.duoc.audionorte.controller;
 
-import cl.duoc.audionorte.dao.ArtistaDAO;
-import cl.duoc.audionorte.dao.AudioDAO;
-import cl.duoc.audionorte.dao.AudioNorteDAO;
 import cl.duoc.audionorte.dao.PersistenciaException;
 import cl.duoc.audionorte.model.Artista;
 import cl.duoc.audionorte.model.Grabacion;
 import cl.duoc.audionorte.model.Mezcla;
 import cl.duoc.audionorte.model.OrdenAudio;
+import cl.duoc.audionorte.repository.AudioRepository;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -49,8 +47,7 @@ public class MainController {
     @FXML private TableColumn<OrdenAudio, Number> colValor;
 
     private final ObservableList<OrdenAudio> datos = FXCollections.observableArrayList();
-    private final AudioDAO dao = new AudioNorteDAO();
-    private final ArtistaDAO artistaDAO = new ArtistaDAO();
+    private final AudioRepository repository = new AudioRepository();
     private OrdenAudio enEdicion;
 
     @FXML
@@ -126,10 +123,10 @@ public class MainController {
         try {
             OrdenAudio orden = construirOrdenDesdeFormulario();
             if (enEdicion == null) {
-                dao.insertar(orden);
+                repository.insertar(orden);
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Orden registrada correctamente.");
             } else {
-                dao.actualizar(orden);
+                repository.actualizar(orden);
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Orden actualizada correctamente.");
             }
             limpiarFormulario();
@@ -194,7 +191,7 @@ public class MainController {
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
             try {
-                dao.eliminar(seleccionada.getCodigo());
+                repository.eliminar(seleccionada.getCodigo());
                 if (enEdicion != null && enEdicion.getCodigo().equals(seleccionada.getCodigo())) {
                     limpiarFormulario();
                 }
@@ -225,22 +222,20 @@ public class MainController {
         }
 
         StringBuilder sb = new StringBuilder();
-        double total = 0;
         for (OrdenAudio orden : datos) {
             sb.append(orden.obtenerResumen())
                     .append(" | Artista: ").append(orden.getArtista().getNombre())
                     .append(" | Estado: ").append(orden.getEstado())
                     .append("\n");
-            total += orden.calcularValor();
         }
         sb.append("\nTotal de solicitudes: ").append(datos.size());
-        sb.append("\nValor acumulado: $").append((long) total);
+        sb.append("\nValor acumulado: $").append((long) repository.calcularValorTotal());
         mostrarResumenDialogo("Resumen General de Solicitudes", sb.toString());
     }
 
     private void cargarDatos() {
         try {
-            datos.setAll(dao.obtenerTodos());
+            datos.setAll(repository.obtenerTodos());
         } catch (PersistenciaException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de conexión", e.getMessage());
         }
@@ -270,7 +265,7 @@ public class MainController {
         if (criterioArtista.isEmpty()) {
             throw new IllegalArgumentException("Debe ingresar el código o nombre del artista.");
         }
-        Artista artista = buscarArtista(criterioArtista);
+        Artista artista = repository.buscarArtista(criterioArtista);
         if (artista == null) {
             throw new IllegalArgumentException("No se encontró ningún artista registrado con: " + criterioArtista);
         }
@@ -300,21 +295,6 @@ public class MainController {
         }
 
         throw new IllegalArgumentException("Tipo de orden no válido.");
-    }
-
-    private Artista buscarArtista(String criterio) {
-        Artista porCodigo = artistaDAO.buscarPorCodigo(criterio.toUpperCase());
-        if (porCodigo != null) {
-            return porCodigo;
-        }
-        for (Artista a : artistaDAO.obtenerTodos()) {
-            if (a.getCodigo().equalsIgnoreCase(criterio)
-                    || a.getNombre().equalsIgnoreCase(criterio)
-                    || a.toString().equalsIgnoreCase(criterio)) {
-                return a;
-            }
-        }
-        return null;
     }
 
     private void limpiarFormulario() {
